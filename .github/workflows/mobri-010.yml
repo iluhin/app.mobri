@@ -91,5 +91,23 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release create v0.1.0 -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "MoBri 0.1.0 · USB и Wi-Fi (альфа)" --notes-file notes.md --latest MoBri-0.1.0-Windows.zip MoBri-0.1.0-Windows.zip.sig MoBri-0.1.0.apk android.json SHA256SUMS.txt
-          gh release view v0.1.0 -R "$GITHUB_REPOSITORY" --json url,assets
+          tag=v0.1.0
+          files=(MoBri-0.1.0-Windows.zip MoBri-0.1.0-Windows.zip.sig MoBri-0.1.0.apk SHA256SUMS.txt android.json)
+          mkdir old verified
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -D old
+          for name in "${files[@]}"; do test -s "old/$name"; done
+          openssl dgst -sha256 -verify MoBri-0.1.0/ota-public.pem -signature old/MoBri-0.1.0-Windows.zip.sig old/MoBri-0.1.0-Windows.zip
+          rollback() {
+            trap - ERR
+            for name in "${files[@]}"; do
+              gh release upload "$tag" -R "$GITHUB_REPOSITORY" --clobber "old/$name" || echo "::error::Failed to restore $name"
+            done
+          }
+          trap rollback ERR
+          for name in "${files[@]}"; do
+            gh release upload "$tag" -R "$GITHUB_REPOSITORY" --clobber "$name"
+          done
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -D verified
+          for name in "${files[@]}"; do cmp "$name" "verified/$name"; done
+          trap - ERR
+          gh release view "$tag" -R "$GITHUB_REPOSITORY" --json url,assets
