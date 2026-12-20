@@ -1,0 +1,18 @@
+name: Release readiness
+on:
+  push:
+    branches: ['release/mobri-0.1.0']
+    paths: ['.github/workflows/release-check.yml']
+permissions: {}
+jobs:
+  signing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check release signing configuration
+        env:
+          ANDROID_READY: ${{ secrets.MOBRI_KEYSTORE_BASE64 != '' && secrets.MOBRI_KEYSTORE_PASSWORD != '' }}
+          OTA_READY: ${{ secrets.MOBRI_OTA_KEY_BASE64 != '' && secrets.MOBRI_OTA_PASSWORD != '' }}
+        run: |
+          echo "Android signing configured = $ANDROID_READY"
+          echo "OTA signing configured = $OTA_READY"
+          test "$ANDROID_READY" = true && test "$OTA_READY" = true
