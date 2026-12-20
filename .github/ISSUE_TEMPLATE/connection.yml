@@ -1,0 +1,41 @@
+name: Проблема с подключением
+description: USB, Wi-Fi, скорость или доступ в интернет
+title: "[Подключение] "
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Версии MoBri на телефоне и ПК, Android и Windows
+    validations:
+      required: true
+  - type: dropdown
+    id: link
+    attributes:
+      label: Способ подключения
+      options:
+        - USB
+        - Wi-Fi через сеть ноутбука
+        - Wi-Fi через сеть телефона
+        - Не удалось выбрать режим
+    validations:
+      required: true
+  - type: checkboxes
+    id: modes
+    attributes:
+      label: В каких режимах возникла проблема?
+      options:
+        - label: Браузер MoBri
+        - label: Весь ПК
+        - label: Прокси Windows
+  - type: textarea
+    id: steps
+    attributes:
+      label: Что произошло?
+      description: Укажи шаги, ожидаемый результат и фактическое поведение. При падении скорости сравни телефон, встроенный и внешний браузеры.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Время сбоя и фрагмент отчёта
+      description: Удали личные данные, имена и адреса устройств. Не отправляй QR, пароли и ключи.
